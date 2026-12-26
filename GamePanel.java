@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.util.Arrays;
 import java.util.Random;
 
 public class GamePanel extends JPanel implements ActionListener{
@@ -25,6 +26,7 @@ public class GamePanel extends JPanel implements ActionListener{
     boolean running = false;
     Timer timer;
     Random random;
+    JButton startOverBtn;
 
 
     GamePanel(){
@@ -32,14 +34,36 @@ public class GamePanel extends JPanel implements ActionListener{
         this.setPreferredSize(new Dimension(SCREEN_WIDTH, SCREEN_HEIGHT));
         this.setBackground(Color.black);
         this.setFocusable(true);
+        this.setLayout(null);
         this.addKeyListener(new MyKeyAdapter());
+        startOverBtn = new JButton("Start Over");
+        startOverBtn.setBounds((SCREEN_WIDTH - 150)/2, SCREEN_HEIGHT/2 + 50, 150, 50);
+        startOverBtn.setFocusable(false);
+        startOverBtn.setVisible(false);
+        startOverBtn.addActionListener(e -> startGame());
+        add(startOverBtn);
         startGame();
     }
     public void startGame(){
+        Arrays.fill(x, 0);
+        Arrays.fill(y, 0);
+        bodyParts = 6;
+        applesEaten = 0;
+        direction = 'R';
+        int startX = (SCREEN_WIDTH / 2 / UNIT_SIZE) * UNIT_SIZE;
+        int startY = (SCREEN_HEIGHT / 2 / UNIT_SIZE) * UNIT_SIZE;
+        for(int i = 0; i < bodyParts; i++){
+            x[i] = startX - i * UNIT_SIZE;
+            y[i] = startY;
+        }
         newApple();
         running = true;
-        timer = new Timer(DELAY, this);
+        startOverBtn.setVisible(false);
+        if(timer == null){
+            timer = new Timer(DELAY, this);
+        }
         timer.start();
+        repaint();
     }
     public void paintComponent(Graphics g){
         super.paintComponent(g);
@@ -61,6 +85,7 @@ public class GamePanel extends JPanel implements ActionListener{
                     g.fillRect(x[i], y[i], UNIT_SIZE, UNIT_SIZE);
                 }else{
                     g.setColor(new Color(45, 180,0));
+                    g.setColor(new Color(random.nextInt(255), random.nextInt(255), random.nextInt(255)));
                     g.fillRect(x[i], y[i], UNIT_SIZE, UNIT_SIZE);
                 }
             }
@@ -136,6 +161,7 @@ public class GamePanel extends JPanel implements ActionListener{
         //stop game
         if(!running){
             timer.stop();
+            startOverBtn.setVisible(true);
         }
 
     }
@@ -145,7 +171,6 @@ public class GamePanel extends JPanel implements ActionListener{
         g.setFont(new Font("Ink Free", Font.BOLD, 40));
         FontMetrics metrics = getFontMetrics(g.getFont());
         g.drawString("Score: " + applesEaten, (SCREEN_WIDTH - metrics.stringWidth("Score: " + applesEaten))/2, g.getFont().getSize());
-
         //gameOver text
         g.setColor(Color.red);
         g.setFont(new Font("Ink Free", Font.BOLD, 75));
