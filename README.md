@@ -1,6 +1,6 @@
 🐍 Snake Game (Java)
 
-![Alt text describing the image](img/snake_game.png)
+![Alt = "snake game"](img/snake_game.png)
 
 First version of a Snake game built with Java. This project was created to help me get familiar with writing programs, handling logic, and building interactive applications in Java.
 
